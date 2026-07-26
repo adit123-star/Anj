@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #0a0a1a;
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* HEADER */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0 25px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ff0066, #ff6600, #ffcc00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        .header .badge {
+            background: rgba(255, 255, 255, 0.04);
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            letter-spacing: 1px;
+        }
+
+        /* MENU */
+        .menu {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .menu button {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 11px 28px;
+            border-radius: 50px;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .menu button:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+        }
+
+        .menu button.active {
+            background: linear-gradient(135deg, #ff0066, #ff6600);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 8px 30px rgba(255, 0, 100, 0.25);
+        }
+
+        /* PANEL */
+        .panel {
+            display: none;
+            animation: fadeUp 0.5s ease;
+        }
+        .panel.active {
+            display: block;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* STATS CARDS */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 16px;
+            padding: 22px 24px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(8px);
+            transition: border-color 0.3s;
+        }
+
+        .stat-card:hover {
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .stat-card .num {
+            font-size: 34px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ff0066, #ff6600);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-card .label {
+            color: rgba(255, 255, 255, 0.35);
+            font-size: 13px;
+            margin-top: 2px;
+        }
+
+        /* LOG LIST */
+        .log-list {
+            background: rgba(255, 255, 255, 0.015);
+            border-radius: 16px;
+            padding: 6px 0;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            max-height: 450px;
+            overflow-y: auto;
+        }
+
+        .log-item {
+            padding: 14px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.025);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            transition: background 0.15s;
+        }
+
+        .log-item:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .log-item .ip {
+            font-family: 'SF Mono', 'Monaco', monospace;
+            font-size: 14px;
+            color: #4fc3f7;
+            font-weight: 500;
+        }
+
+        .log-item .time {
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 12px;
+            font-weight: 300;
+        }
+
+        .log-item .map-link a {
+            color: #4caf50;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 400;
+        }
+
+        .log-item .map-link a:hover {
+            text-decoration: underline;
+        }
+
+        .empty-msg {
+            color: rgba(255, 255, 255, 0.15);
+            text-align: center;
+            padding: 50px 0;
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+
+        /* IP LOOKUP */
+        .lookup-box {
+            background: rgba(255, 255, 255, 0.015);
+            border-radius: 16px;
+            padding: 30px 28px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .lookup-box .lookup-title {
+            font-size: 18px;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 18px;
+        }
+
+        .lookup-box .lookup-title span {
+            color: #ff0066;
+        }
+
+        .lookup-box input {
+            width: 100%;
+            padding: 16px 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(255, 255, 255, 0.02);
+            color: #fff;
+            font-size: 15px;
+            font-family: 'SF Mono', 'Monaco', monospace;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .lookup-box input:focus {
+            border-color: #ff0066;
+            box-shadow: 0 0 30px rgba(255, 0, 100, 0.06);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .lookup-box input::placeholder {
+            color: rgba(255, 255, 255, 0.15);
+        }
+
+        .lookup-box .btn-lookup {
+            margin-top: 16px;
+            background: linear-gradient(135deg, #ff0066, #ff6600);
+            border: none;
+            padding: 14px 32px;
+            border-radius: 50px;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .lookup-box .btn-lookup:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 35px rgba(255, 0, 100, 0.3);
+        }
+
+        .lookup-box .btn-lookup:active {
+            transform: scale(0.97);
+        }
+
+        .lookup-result {
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            font-family: 'SF Mono', 'Monaco', monospace;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.75);
+            max-height: 420px;
+            overflow-y: auto;
+            display: none;
+            white-space: pre-wrap;
+            word-break: break-word;
+            line-height: 1.6;
+        }
+
+        .lookup-result.show {
+            display: block;
+        }
+
+        .lookup-result .copy-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 8px 22px;
+            border-radius: 30px;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 12px;
+            font-family: 'Segoe UI', sans-serif;
+            cursor: pointer;
+            margin-top: 14px;
+            transition: all 0.2s;
+        }
+
+        .lookup-result .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.07);
+            color: #fff;
+        }
+
+        .loader-sm {
+            display: none;
+            width: 22px;
+            height: 22px;
+            border: 3px solid rgba(255, 255, 255, 0.05);
+            border-top: 3px solid #ff0066;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            margin: 16px auto 0;
+        }
+
+        .loader-sm.show {
+            display: block;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.03);
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            padding-bottom: 10px;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 600px) {
+            body {
+                padding: 14px;
+            }
+            .header h1 {
+                font-size: 20px;
+            }
+            .header .badge {
+                font-size: 10px;
+                padding: 5px 14px;
+            }
+            .menu button {
+                padding: 9px 18px;
+                font-size: 12px;
+            }
+            .stat-card .num {
+                font-size: 26px;
+            }
+            .log-item {
+                padding: 12px 14px;
+            }
+            .log-item .ip {
+                font-size: 13px;
+            }
+            .lookup-box {
+                padding: 20px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- HEADER -->
+    <div class="header">
+        <h1>⚡ OWNER PANEL</h1>
+        <span class="badge">🔒 PRIVATE · AditModss</span>
+    </div>
+
+    <!-- MENU -->
+    <div class="menu">
+        <button class="active" data-tab="home">🏠 Home</button>
+        <button data-tab="iplookup">🔍 IP Lookup</button>
+    </div>
+
+    <!-- ===== PANEL HOME ===== -->
+    <div class="panel active" id="panel-home">
+        <div class="stats" id="statsContainer">
+            <div class="stat-card">
+                <div class="num" id="totalIP">0</div>
+                <div class="label">Total IP Terkirim</div>
+            </div>
+            <div class="stat-card">
+                <div class="num" id="totalMaps">0</div>
+                <div class="label">Total Lokasi (Maps)</div>
+            </div>
+        </div>
+
+        <div style="margin-bottom: 12px;">
+            <span style="color: rgba(255,255,255,0.3); font-size: 13px; letter-spacing: 1px;">📋 LOG DATA</span>
+        </div>
+        <div class="log-list" id="logList">
+            <div class="empty-msg">Belum ada data.</div>
+        </div>
+    </div>
+
+    <!-- ===== PANEL IP LOOKUP ===== -->
+    <div class="panel" id="panel-iplookup">
+        <div class="lookup-box">
+            <div class="lookup-title">🔍 IP Lookup <span>Real-time</span></div>
+            <input type="text" id="ipInput" placeholder="Masukkan IP address..." spellcheck="false">
+            <button class="btn-lookup" id="lookupBtn">🔍 Lookup IP</button>
+            <div class="loader-sm" id="lookupLoader"></div>
+            <div class="lookup-result" id="lookupResult">
+                <div id="lookupContent"></div>
+                <button class="copy-btn" id="copyResult">📋 Salin Full</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">© 2026 · AditModss · All data stored locally</div>
+</div>
+
+<script>
+    // ============ DATA STORE ============
+    function getLogs() {
+        try {
+            return JSON.parse(localStorage.getItem('tracker_logs') || '[]');
+        } catch {
+            return [];
+        }
+    }
+
+    function saveLogs(logs) {
+        localStorage.setItem('tracker_logs', JSON.stringify(logs));
+    }
+
+    // ============ RENDER HOME ============
+    function renderHome() {
+        const logs = getLogs();
+        const totalIP = logs.length;
+        const totalMaps = logs.filter(l => l.mapsLink).length;
+
+        document.getElementById('totalIP').textContent = totalIP;
+        document.getElementById('totalMaps').textContent = totalMaps;
+
+        const container = document.getElementById('logList');
+        if (logs.length === 0) {
+            container.innerHTML = '<div class="empty-msg">Belum ada data.</div>';
+            return;
+        }
+
+        const reversed = [...logs].reverse();
+        container.innerHTML = reversed.map((log) => {
+            const time = new Date(log.timestamp).toLocaleString('id-ID', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            const ip = log.ip || '-';
+            const mapsLink = log.mapsLink || '#';
+            const hasMaps = log.mapsLink ?
+                `<span class="map-link"><a href="${mapsLink}" target="_blank">📍 Lihat Maps</a></span>` :
+                '<span style="color:rgba(255,255,255,0.15); font-size:12px;">📍 Tidak ada</span>';
+            return `
+                <div class="log-item">
+                    <span class="ip">${ip}</span>
+                    <span class="time">${time}</span>
+                    ${hasMaps}
+                </div>
+            `;
+        }).join('');
+    }
+
+    // ============ TAB SWITCH ============
+    document.querySelectorAll('.menu button').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.menu button').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            const tab = this.dataset.tab;
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.getElementById(`panel-${tab}`).classList.add('active');
+            if (tab === 'home') renderHome();
+        });
+    });
+
+    // ============ IP LOOKUP (BigDataCloud) ============
+    const API_KEY = 'bdc_acfbdfece7f94c4688f9221fb5f8e396';
+    const BASE_URL = 'https://api.bigdatacloud.net/data/ip-geolocation';
+
+    document.getElementById('lookupBtn').addEventListener('click', async function() {
+        const ipInput = document.getElementById('ipInput');
+        const ip = ipInput.value.trim();
+        if (!ip) {
+            alert('Masukkan IP address!');
+            return;
+        }
+
+        const loader = document.getElementById('lookupLoader');
+        const resultDiv = document.getElementById('lookupResult');
+        const content = document.getElementById('lookupContent');
+
+        loader.classList.add('show');
+        resultDiv.classList.remove('show');
+        content.textContent = '';
+
+        try {
+            const url = `${BASE_URL}?ip=${encodeURIComponent(ip)}&key=${API_KEY}&format=json`;
+            const response = await fetch(url);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const data = await response.json();
+            const pretty = JSON.stringify(data, null, 2);
+            content.textContent = pretty;
+            resultDiv.classList.add('show');
+        } catch (err) {
+            content.textContent = '❌ Error: ' + err.message;
+            resultDiv.classList.add('show');
+        } finally {
+            loader.classList.remove('show');
+        }
+    });
+
+    // ============ COPY RESULT ============
+    document.getElementById('copyResult').addEventListener('click', function() {
+        const content = document.getElementById('lookupContent').textContent;
+        if (!content) return;
+        navigator.clipboard.writeText(content).then(() => {
+            this.textContent = '✅ Tersalin!';
+            setTimeout(() => this.textContent = '📋 Salin Full', 2000);
+        }).catch(() => {
+            alert('Salin manual: seleksi teks lalu Ctrl+C');
+        });
+    });
+
+    // ============ ENTER KEY UNTUK LOOKUP ============
+    document.getElementById('ipInput').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            document.getElementById('lookupBtn').click();
+        }
+    });
+
+    // ============ AUTO FILL IP TERAKHIR ============
+    window.onload = function() {
+        renderHome();
+        const logs = getLogs();
+        if (logs.length > 0) {
+            const lastIP = logs[logs.length - 1].ip;
+            if (lastIP) document.getElementById('ipInput').value = lastIP;
+        }
+    };
+</script>
+
+</body>
+</html>
